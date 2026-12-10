@@ -3,26 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OPERATION: CIPHER HUNT // CTF Portal</title>
+  <title>CIPHER_NODE // TERMINAL CTF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --bg-grid: rgba(34, 211, 238, 0.045);
-      --card: #0e1628;
-      --card-hover: #131f38;
-      --border: #1e2d4d;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #22d3ee;
-      --accent-glow: rgba(34, 211, 238, 0.25);
-      --success: #10b981;
-      --success-bg: rgba(16, 185, 129, 0.14);
-      --danger: #f43f5e;
-      --danger-bg: rgba(244, 63, 94, 0.14);
-      --amber: #f59e0b;
+      --bg: #020503;
+      --panel: rgba(5, 14, 9, 0.9);
+      --panel-hover: rgba(9, 24, 15, 0.96);
+      --green: #00ff66;
+      --green-dim: #14994b;
+      --green-soft: rgba(0, 255, 102, 0.12);
+      --green-border: rgba(0, 255, 102, 0.3);
+      --amber: #ffb000;
+      --red: #ff3355;
+      --red-soft: rgba(255, 51, 85, 0.14);
+      --text: #d7ffe7;
+      --muted: #6cb88c;
     }
 
     * {
@@ -32,354 +30,471 @@
     }
 
     body {
-      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       background-color: var(--bg);
-      background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-      background-size: 32px 32px;
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.5;
-      padding: 1.25rem 1rem 3rem;
+      line-height: 1.55;
+      padding: 1rem 0.9rem 3rem;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .mono {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    /* Background Matrix Canvas */
+    #matrixBg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* Subtle CRT Scanlines & Vignette */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.28) 0px,
+          rgba(0, 0, 0, 0.28) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
+      pointer-events: none;
+      z-index: 1;
     }
 
     .container {
-      max-width: 960px;
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
       margin: 0 auto;
     }
 
-    /* Header */
-    header {
-      text-align: center;
-      margin-bottom: 1.75rem;
-      padding: 1.5rem 1rem;
-      background: linear-gradient(180deg, rgba(14, 22, 40, 0.92), rgba(7, 11, 20, 0.75));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    /* Terminal Top Header */
+    .terminal-header {
+      background: var(--panel);
+      border: 1px solid var(--green-border);
+      box-shadow: 0 0 32px rgba(0, 255, 102, 0.08), inset 0 0 24px rgba(0, 255, 102, 0.03);
+      margin-bottom: 1.5rem;
     }
 
-    .eyebrow {
-      display: inline-block;
-      font-size: 0.75rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      margin-bottom: 0.75rem;
-    }
-
-    h1 {
-      font-size: clamp(1.6rem, 4.5vw, 2.4rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.4rem;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
-      max-width: 580px;
-      margin: 0 auto 1.25rem;
-    }
-
-    /* Progress Bar */
-    .hud {
-      max-width: 520px;
-      margin: 0 auto;
-      background: rgba(7, 11, 20, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-    }
-
-    .hud-top {
+    .win-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      padding: 0.5rem 0.9rem;
+      background: rgba(0, 255, 102, 0.08);
+      border-bottom: 1px solid var(--green-border);
+      font-size: 0.75rem;
+      color: var(--green);
+    }
+
+    .dots {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid var(--green);
+    }
+    .dot.filled {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .header-body {
+      padding: 1.35rem 1.15rem 1.25rem;
+    }
+
+    .boot-line {
+      font-size: 0.76rem;
+      color: var(--muted);
       margin-bottom: 0.5rem;
+      word-break: break-word;
     }
 
-    .hud-stats {
-      color: var(--accent);
-      font-weight: 600;
+    .boot-line strong {
+      color: var(--green);
     }
 
-    .progress-track {
+    h1 {
+      font-size: clamp(1.45rem, 5vw, 2.3rem);
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 14px rgba(0, 255, 102, 0.45);
+      margin-bottom: 0.45rem;
+      position: relative;
+      display: inline-block;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.6em;
+      height: 1.05em;
+      background: var(--green);
+      vertical-align: -0.15em;
+      margin-left: 0.2rem;
+      animation: blink 1s steps(1) infinite;
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .subtitle {
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 640px;
+      margin-bottom: 1.1rem;
+    }
+
+    /* Node Progress Bar */
+    .status-strip {
+      border: 1px solid var(--green-border);
+      background: rgba(2, 8, 4, 0.85);
+      padding: 0.75rem 0.95rem;
+    }
+
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      margin-bottom: 0.45rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .status-label {
+      color: var(--muted);
+    }
+
+    .status-count {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .bar-track {
       height: 8px;
-      background: #17223b;
-      border-radius: 999px;
+      background: rgba(0, 255, 102, 0.1);
+      border: 1px solid rgba(0, 255, 102, 0.25);
       overflow: hidden;
     }
 
-    .progress-fill {
+    .bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--success));
-      border-radius: 999px;
-      transition: width 0.4s ease;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--green) 0px,
+        var(--green) 10px,
+        #05b84d 10px,
+        #05b84d 14px
+      );
+      box-shadow: 0 0 14px var(--green);
+      transition: width 0.35s ease;
     }
 
     /* Victory Banner */
     .victory-banner {
       display: none;
-      margin-bottom: 1.5rem;
-      padding: 1.15rem 1.25rem;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(34, 211, 238, 0.12));
-      border: 1px solid var(--success);
-      border-radius: 14px;
+      margin-bottom: 1.35rem;
+      padding: 1rem 1.15rem;
+      background: rgba(0, 255, 102, 0.12);
+      border: 1px solid var(--green);
+      box-shadow: 0 0 28px rgba(0, 255, 102, 0.25);
       text-align: center;
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.2);
     }
 
     .victory-banner.show {
       display: block;
-      animation: popIn 0.35s ease;
+      animation: popIn 0.3s ease;
     }
 
     .victory-banner h2 {
-      color: var(--success);
-      font-size: 1.15rem;
+      color: var(--green);
+      font-size: 1.05rem;
       margin-bottom: 0.25rem;
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
     }
 
     .victory-banner p {
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       color: var(--text);
     }
 
-    /* Challenge Grid */
+    /* Challenge Nodes Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
       gap: 1rem;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
+    .node-card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--green-border);
+      padding: 1.15rem;
       cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
       text-align: left;
       color: inherit;
       font: inherit;
       width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
     }
 
-    .card:hover,
-    .card:focus-visible {
+    /* Corner HUD brackets */
+    .node-card::before,
+    .node-card::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--green);
+      border-style: solid;
+      opacity: 0.55;
+      transition: opacity 0.16s ease;
+    }
+    .node-card::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+    .node-card::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .node-card:hover,
+    .node-card:focus-visible {
       transform: translateY(-3px);
-      background: var(--card-hover);
-      border-color: var(--accent);
-      box-shadow: 0 10px 28px rgba(34, 211, 238, 0.12);
+      background: var(--panel-hover);
+      border-color: var(--green);
+      box-shadow: 0 0 22px rgba(0, 255, 102, 0.18);
       outline: none;
     }
 
-    .card.solved {
-      border-color: rgba(16, 185, 129, 0.65);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--card));
+    .node-card:hover::before,
+    .node-card:hover::after {
+      opacity: 1;
     }
 
-    .card-top {
+    .node-card.solved {
+      border-color: var(--green);
+      background: linear-gradient(180deg, rgba(0, 255, 102, 0.1), var(--panel));
+      box-shadow: 0 0 18px rgba(0, 255, 102, 0.12);
+    }
+
+    .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.7rem;
     }
 
-    .tag {
-      font-size: 0.7rem;
+    .node-tag {
+      color: var(--amber);
+      border: 1px solid rgba(255, 176, 0, 0.4);
+      background: rgba(255, 176, 0, 0.08);
+      padding: 0.16rem 0.5rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.22rem 0.55rem;
-      border-radius: 6px;
-      background: rgba(34, 211, 238, 0.1);
-      color: var(--accent);
-      border: 1px solid rgba(34, 211, 238, 0.25);
-    }
-
-    .status-pill {
-      font-size: 0.7rem;
-      font-weight: 700;
       letter-spacing: 0.06em;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .node-state {
       color: var(--muted);
-    }
-
-    .card.solved .status-pill {
-      background: var(--success-bg);
-      color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-    }
-
-    .card-code {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 0.2rem;
-    }
-
-    .card-title {
-      font-size: 1.15rem;
       font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .node-card.solved .node-state {
+      color: var(--green);
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.55);
+    }
+
+    .node-id {
+      font-size: 0.74rem;
+      color: var(--green-dim);
+      margin-bottom: 0.18rem;
+    }
+
+    .node-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
       margin-bottom: 0.45rem;
     }
 
-    .card-teaser {
-      font-size: 0.86rem;
+    .node-teaser {
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 1.1rem;
+      margin-bottom: 1rem;
     }
 
-    .card-footer {
+    .card-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 0.75rem;
-      border-top: 1px solid rgba(30, 45, 77, 0.7);
-      font-size: 0.8rem;
+      padding-top: 0.7rem;
+      border-top: 1px dashed rgba(0, 255, 102, 0.22);
+      font-size: 0.76rem;
     }
 
-    .pts {
-      color: var(--amber);
-      font-weight: 600;
+    .payload-name {
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 65%;
     }
 
-    .open-cta {
-      color: var(--accent);
-      font-weight: 600;
+    .cmd-open {
+      color: var(--green);
+      font-weight: 700;
     }
 
-    /* Footer */
     footer {
       margin-top: 2rem;
       text-align: center;
+      font-size: 0.75rem;
       color: var(--muted);
-      font-size: 0.78rem;
     }
 
     .reset-btn {
       margin-top: 0.5rem;
       background: none;
-      border: none;
+      border: 1px solid rgba(0, 255, 102, 0.25);
       color: var(--muted);
-      text-decoration: underline;
+      padding: 0.3rem 0.7rem;
       cursor: pointer;
-      font-size: 0.75rem;
+      font: inherit;
+      font-size: 0.72rem;
     }
 
     .reset-btn:hover {
-      color: var(--text);
+      color: var(--red);
+      border-color: var(--red);
     }
 
-    /* Modal */
+    /* Terminal Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 14, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(1, 4, 2, 0.86);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
-      z-index: 100;
+      padding: 0.85rem;
+      z-index: 50;
       overflow-y: auto;
     }
 
     .modal-backdrop.open {
       display: flex;
-      animation: fadeIn 0.18s ease;
+      animation: fadeIn 0.15s ease;
     }
 
     .modal {
       width: 100%;
-      max-width: 540px;
-      background: #0d1526;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.4rem;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      position: relative;
+      max-width: 560px;
+      background: #040c07;
+      border: 1px solid var(--green);
+      box-shadow: 0 0 45px rgba(0, 255, 102, 0.22);
       max-height: 92vh;
       overflow-y: auto;
-      animation: popIn 0.2s ease;
+      animation: popIn 0.18s ease;
     }
 
-    .modal-header {
+    .modal-winbar {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      margin-bottom: 1rem;
-      padding-bottom: 0.85rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-top: 0.35rem;
+      align-items: center;
+      padding: 0.55rem 0.9rem;
+      background: rgba(0, 255, 102, 0.1);
+      border-bottom: 1px solid var(--green-border);
+      font-size: 0.76rem;
+      color: var(--green);
     }
 
     .close-btn {
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      font-size: 1.25rem;
-      line-height: 1;
+      background: transparent;
+      border: 1px solid var(--green-border);
+      color: var(--green);
+      padding: 0.15rem 0.5rem;
+      font: inherit;
+      font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .close-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .modal-body {
+      padding: 1.2rem;
+    }
+
+    .modal-meta {
+      font-size: 0.74rem;
+      color: var(--amber);
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 0.9rem;
     }
 
     .prompt-box {
-      background: rgba(7, 11, 20, 0.7);
-      border-left: 3px solid var(--accent);
-      padding: 0.9rem 1rem;
-      border-radius: 0 10px 10px 0;
-      font-size: 0.94rem;
-      color: #dbeafe;
-      margin-bottom: 1.15rem;
+      background: rgba(0, 255, 102, 0.05);
+      border-left: 3px solid var(--green);
+      padding: 0.85rem 0.95rem;
+      font-size: 0.86rem;
+      color: var(--text);
+      margin-bottom: 1.05rem;
     }
 
-    .file-box {
-      background: rgba(19, 31, 56, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.95rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .file-label {
+    .prompt-prefix {
+      color: var(--green);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.3rem;
       font-size: 0.74rem;
+    }
+
+    .payload-box {
+      border: 1px dashed var(--green-border);
+      background: rgba(2, 7, 4, 0.85);
+      padding: 0.9rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 0.55rem;
-      display: block;
     }
 
     .download-btn {
@@ -388,125 +503,131 @@
       justify-content: center;
       gap: 0.5rem;
       width: 100%;
-      padding: 0.72rem 1rem;
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      border-radius: 10px;
+      padding: 0.72rem 0.9rem;
+      background: rgba(0, 255, 102, 0.12);
+      border: 1px solid var(--green);
+      color: var(--green);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: background 0.15s ease;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+      word-break: break-all;
     }
 
     .download-btn:hover {
-      background: rgba(34, 211, 238, 0.22);
+      background: rgba(0, 255, 102, 0.22);
+      box-shadow: 0 0 16px rgba(0, 255, 102, 0.25);
     }
 
     audio {
       width: 100%;
       margin-top: 0.75rem;
       height: 38px;
+      filter: hue-rotate(85deg) saturate(1.4);
     }
 
     .preview-img {
       width: 100%;
       max-height: 220px;
       object-fit: contain;
-      border-radius: 8px;
       margin-top: 0.75rem;
-      border: 1px solid var(--border);
-      background: #04070d;
+      border: 1px solid var(--green-border);
+      background: #020503;
     }
 
     .ios-tip {
       margin-top: 0.5rem;
-      font-size: 0.74rem;
+      font-size: 0.7rem;
       color: var(--muted);
       text-align: center;
     }
 
-    /* Answer Form */
+    /* Key Input Form */
     .flag-form {
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
-    .input-row {
+    .input-wrap {
       display: flex;
       gap: 0.5rem;
+      align-items: stretch;
     }
 
     .flag-input {
       flex: 1;
       min-width: 0;
-      padding: 0.78rem 0.95rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #070b14;
-      color: var(--text);
-      font-size: 0.95rem;
+      padding: 0.75rem 0.85rem;
+      border: 1px solid var(--green-border);
+      background: #020604;
+      color: var(--green);
+      font: inherit;
+      font-size: 1rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
+    }
+
+    .flag-input::placeholder {
+      color: rgba(108, 184, 140, 0.45);
     }
 
     .flag-input:focus {
       outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      border-color: var(--green);
+      box-shadow: 0 0 14px rgba(0, 255, 102, 0.22);
     }
 
     .submit-btn {
-      padding: 0.78rem 1.2rem;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #04101f;
-      font-weight: 700;
-      font-size: 0.9rem;
+      padding: 0.75rem 1.1rem;
+      border: 1px solid var(--green);
+      background: var(--green);
+      color: #021006;
+      font: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
     .submit-btn:hover {
-      opacity: 0.92;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.98);
+      box-shadow: 0 0 18px rgba(0, 255, 102, 0.45);
     }
 
     .submit-btn:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: wait;
     }
 
     .feedback {
       display: none;
-      padding: 0.75rem 0.95rem;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      padding: 0.72rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
 
     .feedback.correct {
       display: block;
-      background: var(--success-bg);
-      border: 1px solid var(--success);
-      color: #6ee7b7;
+      background: var(--green-soft);
+      border: 1px solid var(--green);
+      color: var(--green);
+      box-shadow: 0 0 16px rgba(0, 255, 102, 0.15);
     }
 
     .feedback.wrong {
       display: block;
-      background: var(--danger-bg);
-      border: 1px solid var(--danger);
-      color: #fda4af;
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: #ff7a92;
     }
 
     .shake {
       animation: shake 0.35s ease;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
 
     @keyframes fadeIn {
@@ -515,7 +636,7 @@
     }
 
     @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      from { opacity: 0; transform: scale(0.97) translateY(6px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
@@ -526,8 +647,8 @@
       75% { transform: translateX(-4px); }
     }
 
-    @media (max-width: 480px) {
-      .input-row {
+    @media (max-width: 500px) {
+      .input-wrap {
         flex-direction: column;
       }
       .submit-btn {
@@ -537,88 +658,146 @@
   </style>
 </head>
 <body>
+  <canvas id="matrixBg" aria-hidden="true"></canvas>
+
   <div class="container">
-    <header>
-      <span class="eyebrow mono">Treasure Hunt // Live CTF</span>
-      <h1>OPERATION: CIPHER HUNT</h1>
-      <p class="subtitle">
-        Tap any challenge to inspect the mission, download the file on your phone, and submit the secret word to earn your clue.
-      </p>
-      <div class="hud">
-        <div class="hud-top mono">
-          <span>PROGRESS</span>
-          <span class="hud-stats" id="hudStats">0 / 5 SOLVED &bull; 0 PTS</span>
+    <header class="terminal-header">
+      <div class="win-bar">
+        <div class="dots">
+          <span class="dot filled"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span style="margin-left: 0.4rem;">root@cipher-hunt:~# ./breach.sh</span>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+        <span>TLS // ACTIVE</span>
+      </div>
+
+      <div class="header-body">
+        <div class="boot-line">
+          <strong>&gt; UPLINK:</strong> ENCRYPTED &nbsp;//&nbsp; <strong>NODES:</strong> 5 &nbsp;//&nbsp; <strong>MODE:</strong> MOBILE_OPS
+        </div>
+        <h1>CIPHER_HUNT<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="subtitle">
+          Infiltrate each locked node, download the intercepted payload to your phone, and submit the decryption key to earn your next clue.
+        </p>
+
+        <div class="status-strip">
+          <div class="status-top">
+            <span class="status-label">&gt; SYSTEM BREACH PROGRESS</span>
+            <span class="status-count" id="hudStats">[ 0 / 5 NODES BREACHED ]</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="progressFill"></div>
+          </div>
         </div>
       </div>
     </header>
 
     <div class="victory-banner" id="victoryBanner">
-      <h2 class="mono">ALL 5 CHALLENGES COMPLETED!</h2>
-      <p>Show this screen to your Clue Master to claim your final treasure hunt reward.</p>
+      <h2>[ ROOT ACCESS GRANTED // ALL 5 NODES BREACHED ]</h2>
+      <p>Show this terminal screen to the Clue Master to claim your final reward.</p>
     </div>
 
     <main class="grid" id="challengeGrid"></main>
 
     <footer>
-      <p>All challenges are solvable using a smartphone.</p>
-      <button class="reset-btn" id="resetBtn" type="button">Reset local progress</button>
+      <p>&gt; TERMINAL READY // ALL PAYLOADS SOLVABLE ON MOBILE</p>
+      <button class="reset-btn" id="resetBtn" type="button">[ wipe local session ]</button>
     </footer>
   </div>
 
-  <!-- Challenge Modal -->
+  <!-- Hacker Terminal Modal -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <div class="modal-header">
-        <div>
-          <span class="tag mono" id="modalCategory">CATEGORY</span>
-          <h2 class="modal-title" id="modalTitle">Challenge Title</h2>
-        </div>
-        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close">&times;</button>
+      <div class="modal-winbar">
+        <span id="modalShellTitle">ssh root@node-01 --decrypt</span>
+        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close">[X]</button>
       </div>
 
-      <div class="prompt-box" id="modalPrompt"></div>
+      <div class="modal-body">
+        <div class="modal-meta" id="modalCategory">NODE_01 // CATEGORY</div>
+        <h2 class="modal-title" id="modalTitle">Node Title</h2>
 
-      <div class="file-box">
-        <span class="file-label mono">Challenge Attachment</span>
-        <a class="download-btn mono" id="modalDownload" href="#" download>
-          &#11015; Download File
-        </a>
-        <div id="mediaPreview"></div>
-        <p class="ios-tip">On iPhone, tap &amp; hold Download &rarr; "Download Linked File" if needed.</p>
-      </div>
-
-      <form class="flag-form" id="flagForm">
-        <label class="file-label mono" for="flagInput">Enter Secret Word</label>
-        <div class="input-row">
-          <input
-            class="flag-input mono"
-            id="flagInput"
-            type="text"
-            placeholder="TYPE ANSWER..."
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            required
-          />
-          <button class="submit-btn mono" id="submitBtn" type="submit">SUBMIT</button>
+        <div class="prompt-box">
+          <span class="prompt-prefix">[INTERCEPTED_BRIEF] &gt;</span>
+          <span id="modalPrompt"></span>
         </div>
-        <div class="feedback" id="feedbackBox" aria-live="polite"></div>
-      </form>
+
+        <div class="payload-box">
+          <span class="section-label">&gt; Intercepted Payload</span>
+          <a class="download-btn" id="modalDownload" href="#" download>
+            &gt; wget payload
+          </a>
+          <div id="mediaPreview"></div>
+          <p class="ios-tip">iPhone tip: tap &amp; hold button &rarr; "Download Linked File" if audio opens inline.</p>
+        </div>
+
+        <form class="flag-form" id="flagForm">
+          <label class="section-label" for="flagInput">&gt; Submit Decryption Key</label>
+          <div class="input-wrap">
+            <input
+              class="flag-input"
+              id="flagInput"
+              type="text"
+              placeholder="ENTER KEY..."
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              required
+            />
+            <button class="submit-btn" id="submitBtn" type="submit">EXECUTE</button>
+          </div>
+          <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+        </form>
+      </div>
     </div>
   </div>
 
   <script>
+    // Subtle Matrix digital rain background
+    (function initMatrix() {
+      const canvas = document.getElementById("matrixBg");
+      const ctx = canvas.getContext("2d");
+      const chars = "01ABCDEF#@$%&*+=<>";
+      const fontSize = 14;
+      let columns = 0;
+      let drops = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array.from({ length: columns }, () => Math.random() * -40);
+      }
+
+      function draw() {
+        ctx.fillStyle = "rgba(2, 5, 3, 0.08)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#00ff66";
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      setInterval(draw, 55);
+    })();
+
     const CHALLENGES = [
       {
         id: "ch1",
-        code: "CHALLENGE 01",
+        code: "NODE_01",
         title: "The Intercepted Signal",
-        category: "Audio • Morse",
-        points: 100,
-        teaser: "A paranoid radio broadcast hiding machine bytes and a scrambled alphabet.",
+        category: "SIGINT // MORSE",
+        teaser: "Paranoid radio broadcast hiding raw machine bytes and a shifted alphabet.",
         prompt: "We caught a strange radio broadcast, but the sender was paranoid—they didn't send plain letters. First they spoke in raw machine bytes, and they didn't even trust the alphabet in its usual order. Decode the signal and enter the secret word.",
         file: "/challenges/challenge1_transmission.wav",
         filename: "challenge1_transmission.wav",
@@ -626,11 +805,10 @@
       },
       {
         id: "ch2",
-        code: "CHALLENGE 02",
+        code: "NODE_02",
         title: "Hidden in the Dark",
-        category: "Forensics • Image",
-        points: 150,
-        teaser: "An apparently blank image concealing both a time and a mirrored message.",
+        category: "FORENSICS // SHADOWS",
+        teaser: "Blackout image concealing both a clock timestamp and a mirrored cipher.",
         prompt: "At first glance, this photo looks empty. Look closer—the darkness hides both a time and a message. Remember: time moves forward, and things in the mirror read backwards.",
         file: "/challenges/challenge2_shadows.png",
         filename: "challenge2_shadows.png",
@@ -638,11 +816,10 @@
       },
       {
         id: "ch3",
-        code: "CHALLENGE 03",
+        code: "NODE_03",
         title: "Echoes in the Static",
-        category: "Audio • Spectrogram",
-        points: 150,
-        teaser: "A mysterious audio clip whose secret isn't heard—it's drawn in sound.",
+        category: "AUDIO // SPECTROGRAM",
+        teaser: "Acoustic carrier whose secret isn't heard—it's drawn in frequency.",
         prompt: "Playing this audio with your ears alone won't reveal what's inside. Some secrets aren't heard—they're drawn in sound. Uncover both lines hidden in the audio, unlock the cipher, and enter the secret word.",
         file: "/challenges/challenge3_spectrogram.wav",
         filename: "challenge3_spectrogram.wav",
@@ -650,11 +827,10 @@
       },
       {
         id: "ch4",
-        code: "CHALLENGE 04",
+        code: "NODE_04",
         title: "The Shattered Seal",
-        category: "QR • Crypto",
-        points: 200,
-        teaser: "Four twisted QR tiles protecting a multi-layered encoded payload.",
+        category: "CRYPTO // QR_MATRIX",
+        teaser: "Four rotated matrix tiles guarding a multi-layered encoded string.",
         prompt: "A security seal was shattered into four pieces and twisted out of place. Put the pieces back together, scan the gateway, and peel back its layers to recover the secret word.",
         file: "/challenges/challenge4_qr_puzzle.png",
         filename: "challenge4_qr_puzzle.png",
@@ -662,11 +838,10 @@
       },
       {
         id: "ch5",
-        code: "CHALLENGE 05",
+        code: "NODE_05",
         title: "The Alchemist's Ledger",
-        category: "Ancient • Cipher",
-        points: 200,
-        teaser: "Geometric symbols paired with a zig-zag rail pattern.",
+        category: "CIPHER // ANCIENT",
+        teaser: "Cryptic geometric glyphs paired with a 3-rail zig-zag key.",
         prompt: "The alchemist never wrote in plain English. First translate the old geometric marks, then ride the zig-zag rails at the bottom to restore the true secret word.",
         file: "/challenges/challenge5_artifact.png",
         filename: "challenge5_artifact.png",
@@ -684,6 +859,7 @@
     const victoryBanner = document.getElementById("victoryBanner");
 
     const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalShellTitle = document.getElementById("modalShellTitle");
     const closeModalBtn = document.getElementById("closeModalBtn");
     const modalCategory = document.getElementById("modalCategory");
     const modalTitle = document.getElementById("modalTitle");
@@ -702,28 +878,26 @@
 
     function renderGrid() {
       grid.innerHTML = "";
-      let totalPts = 0;
 
       CHALLENGES.forEach((ch) => {
         const isSolved = solvedSet.has(ch.id);
-        if (isSolved) totalPts += ch.points;
 
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `card ${isSolved ? "solved" : ""}`;
+        btn.className = `node-card ${isSolved ? "solved" : ""}`;
         btn.innerHTML = `
           <div>
-            <div class="card-top">
-              <span class="tag mono">${ch.category}</span>
-              <span class="status-pill mono">${isSolved ? "SOLVED" : "LOCKED"}</span>
+            <div class="card-head">
+              <span class="node-tag">${ch.category}</span>
+              <span class="node-state">${isSolved ? "[ BREACHED ]" : "[ LOCKED ]"}</span>
             </div>
-            <div class="card-code mono">${ch.code}</div>
-            <h2 class="card-title">${ch.title}</h2>
-            <p class="card-teaser">${ch.teaser}</p>
+            <div class="node-id">&gt; ${ch.code}</div>
+            <h2 class="node-title">${ch.title}</h2>
+            <p class="node-teaser">${ch.teaser}</p>
           </div>
-          <div class="card-footer mono">
-            <span class="pts">${ch.points} PTS</span>
-            <span class="open-cta">${isSolved ? "Review &rarr;" : "Open &rarr;"}</span>
+          <div class="card-foot">
+            <span class="payload-name">${ch.filename}</span>
+            <span class="cmd-open">${isSolved ? "./review &gt;" : "./hack &gt;"}</span>
           </div>
         `;
         btn.addEventListener("click", () => openModal(ch));
@@ -731,19 +905,20 @@
       });
 
       const count = solvedSet.size;
-      hudStats.textContent = `${count} / ${CHALLENGES.length} SOLVED \u2022 ${totalPts} PTS`;
+      hudStats.textContent = `[ ${count} / ${CHALLENGES.length} NODES BREACHED ]`;
       progressFill.style.width = `${(count / CHALLENGES.length) * 100}%`;
       victoryBanner.classList.toggle("show", count === CHALLENGES.length);
     }
 
     function openModal(ch) {
       activeChallenge = ch;
-      modalCategory.textContent = `${ch.code} \u2022 ${ch.category}`;
+      modalShellTitle.textContent = `ssh root@${ch.code.toLowerCase()} --decrypt`;
+      modalCategory.textContent = `${ch.code} // ${ch.category}`;
       modalTitle.textContent = ch.title;
       modalPrompt.textContent = ch.prompt;
       modalDownload.href = ch.file;
       modalDownload.setAttribute("download", ch.filename);
-      modalDownload.textContent = `\u2B07 Download ${ch.filename}`;
+      modalDownload.textContent = `> wget ${ch.filename}`;
 
       mediaPreview.innerHTML = "";
       if (ch.type === "audio") {
@@ -766,7 +941,7 @@
 
       if (solvedSet.has(ch.id)) {
         feedbackBox.className = "feedback correct";
-        feedbackBox.textContent = "Already solved! Show this to your Clue Master to claim your clue.";
+        feedbackBox.textContent = "[ ACCESS GRANTED ] Node already breached. Show this to your Clue Master!";
       }
 
       modalBackdrop.classList.add("open");
@@ -798,7 +973,7 @@
       if (!raw) return;
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "CHECKING...";
+      submitBtn.textContent = "WAIT...";
       feedbackBox.className = "feedback";
 
       try {
@@ -814,25 +989,25 @@
           saveSolved();
           renderGrid();
           feedbackBox.className = "feedback correct";
-          feedbackBox.textContent = data.message || "CORRECT! Show this to your Clue Master!";
+          feedbackBox.textContent = `[ ACCESS GRANTED ] ${data.message || "Show this to your Clue Master!"}`;
         } else {
           feedbackBox.className = "feedback wrong";
-          feedbackBox.textContent = data.message || "WRONG! Check your decoding and try again.";
+          feedbackBox.textContent = `[ ACCESS DENIED ] ${data.message || "Invalid key. Try again."}`;
           flagInput.classList.remove("shake");
           void flagInput.offsetWidth;
           flagInput.classList.add("shake");
         }
       } catch (err) {
         feedbackBox.className = "feedback wrong";
-        feedbackBox.textContent = "Could not reach verification server. Please try again.";
+        feedbackBox.textContent = "[ ERROR ] Uplink failed. Retry verification.";
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "SUBMIT";
+        submitBtn.textContent = "EXECUTE";
       }
     });
 
     resetBtn.addEventListener("click", () => {
-      if (confirm("Reset your solved progress on this device?")) {
+      if (confirm("Wipe local breach progress on this device?")) {
         solvedSet.clear();
         saveSolved();
         renderGrid();
