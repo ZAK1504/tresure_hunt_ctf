@@ -1,0 +1,6 @@
+ORGANIZER_GUIDE.md
+PLAYER_HANDOUTS.md
+generate_challenges.py
+local_server.py
+__pycache__/
+*.pyc
