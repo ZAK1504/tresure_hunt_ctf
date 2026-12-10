@@ -33,11 +33,12 @@
       font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       background-color: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       line-height: 1.55;
-      padding: 1rem 0.9rem 3rem;
+      padding: 0.85rem 0.75rem 2.5rem;
       overflow-x: hidden;
       position: relative;
+      -webkit-tap-highlight-color: transparent;
     }
 
     /* Background Matrix Canvas */
@@ -88,10 +89,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.5rem 0.9rem;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.5rem 0.85rem;
       background: rgba(0, 255, 102, 0.08);
       border-bottom: 1px solid var(--green-border);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--green);
     }
 
@@ -234,8 +237,8 @@
     /* Challenge Nodes Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 0.9rem;
     }
 
     .node-card {
@@ -244,6 +247,7 @@
       border: 1px solid var(--green-border);
       padding: 1.15rem;
       cursor: pointer;
+      touch-action: manipulation;
       text-align: left;
       color: inherit;
       font: inherit;
@@ -374,34 +378,19 @@
       color: var(--muted);
     }
 
-    .reset-btn {
-      margin-top: 0.5rem;
-      background: none;
-      border: 1px solid rgba(0, 255, 102, 0.25);
-      color: var(--muted);
-      padding: 0.3rem 0.7rem;
-      cursor: pointer;
-      font: inherit;
-      font-size: 0.72rem;
-    }
-
-    .reset-btn:hover {
-      color: var(--red);
-      border-color: var(--red);
-    }
-
     /* Terminal Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(1, 4, 2, 0.86);
+      background: rgba(1, 4, 2, 0.88);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 0.85rem;
+      padding: 0.75rem;
       z-index: 50;
       overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .modal-backdrop.open {
@@ -415,19 +404,24 @@
       background: #040c07;
       border: 1px solid var(--green);
       box-shadow: 0 0 45px rgba(0, 255, 102, 0.22);
-      max-height: 92vh;
+      max-height: 92dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       animation: popIn 0.18s ease;
     }
 
     .modal-winbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.55rem 0.9rem;
-      background: rgba(0, 255, 102, 0.1);
+      gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+      background: #07190e;
       border-bottom: 1px solid var(--green-border);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--green);
     }
 
@@ -435,10 +429,14 @@
       background: transparent;
       border: 1px solid var(--green-border);
       color: var(--green);
-      padding: 0.15rem 0.5rem;
+      min-width: 40px;
+      min-height: 36px;
+      padding: 0.2rem 0.55rem;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
     }
 
     .close-btn:hover {
@@ -503,13 +501,15 @@
       justify-content: center;
       gap: 0.5rem;
       width: 100%;
-      padding: 0.72rem 0.9rem;
+      min-height: 46px;
+      padding: 0.75rem 0.9rem;
       background: rgba(0, 255, 102, 0.12);
       border: 1px solid var(--green);
       color: var(--green);
       text-decoration: none;
       font-weight: 700;
       font-size: 0.85rem;
+      touch-action: manipulation;
       transition: background 0.15s ease, box-shadow 0.15s ease;
       word-break: break-all;
     }
@@ -558,14 +558,16 @@
     .flag-input {
       flex: 1;
       min-width: 0;
+      min-height: 46px;
       padding: 0.75rem 0.85rem;
       border: 1px solid var(--green-border);
       background: #020604;
       color: var(--green);
       font: inherit;
-      font-size: 1rem;
+      font-size: 16px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
+      border-radius: 0;
     }
 
     .flag-input::placeholder {
@@ -579,15 +581,18 @@
     }
 
     .submit-btn {
+      min-height: 46px;
       padding: 0.75rem 1.1rem;
       border: 1px solid var(--green);
       background: var(--green);
       color: #021006;
       font: inherit;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      touch-action: manipulation;
       white-space: nowrap;
+      border-radius: 0;
     }
 
     .submit-btn:hover {
@@ -647,7 +652,26 @@
       75% { transform: translateX(-4px); }
     }
 
-    @media (max-width: 500px) {
+    @media (max-width: 600px) {
+      .header-body {
+        padding: 1.05rem 0.9rem 1rem;
+      }
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal {
+        max-height: 92dvh;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      .modal-body {
+        padding: 1rem 0.9rem 1.35rem;
+      }
+      .preview-img {
+        max-height: 170px;
+      }
       .input-wrap {
         flex-direction: column;
       }
@@ -702,7 +726,6 @@
 
     <footer>
       <p>&gt; TERMINAL READY // ALL PAYLOADS SOLVABLE ON MOBILE</p>
-      <button class="reset-btn" id="resetBtn" type="button">[ wipe local session ]</button>
     </footer>
   </div>
 
@@ -788,7 +811,9 @@
 
       resize();
       window.addEventListener("resize", resize);
-      setInterval(draw, 55);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setInterval(draw, 75);
+      }
     })();
 
     const CHALLENGES = [
@@ -870,7 +895,6 @@
     const flagInput = document.getElementById("flagInput");
     const submitBtn = document.getElementById("submitBtn");
     const feedbackBox = document.getElementById("feedbackBox");
-    const resetBtn = document.getElementById("resetBtn");
 
     function saveSolved() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedSet]));
@@ -945,11 +969,15 @@
       }
 
       modalBackdrop.classList.add("open");
-      setTimeout(() => flagInput.focus(), 80);
+      document.body.style.overflow = "hidden";
+      if (window.innerWidth >= 768) {
+        setTimeout(() => flagInput.focus(), 80);
+      }
     }
 
     function closeModal() {
       modalBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
       const playing = mediaPreview.querySelector("audio");
       if (playing) playing.pause();
       activeChallenge = null;
@@ -1003,14 +1031,6 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "EXECUTE";
-      }
-    });
-
-    resetBtn.addEventListener("click", () => {
-      if (confirm("Wipe local breach progress on this device?")) {
-        solvedSet.clear();
-        saveSolved();
-        renderGrid();
       }
     });
 
