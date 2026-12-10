@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPERATION: CIPHER HUNT // CTF Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grid: rgba(34, 211, 238, 0.045);
+      --card: #0e1628;
+      --card-hover: #131f38;
+      --border: #1e2d4d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --accent-glow: rgba(34, 211, 238, 0.25);
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      padding: 1.5rem 1rem;
+      background: linear-gradient(180deg, rgba(14, 22, 40, 0.92), rgba(7, 11, 20, 0.75));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 580px;
+      margin: 0 auto 1.25rem;
+    }
+
+    /* Progress Bar */
+    .hud {
+      max-width: 520px;
+      margin: 0 auto;
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .hud-stats {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #17223b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Victory Banner */
+    .victory-banner {
+      display: none;
+      margin-bottom: 1.5rem;
+      padding: 1.15rem 1.25rem;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(34, 211, 238, 0.12));
+      border: 1px solid var(--success);
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.2);
+    }
+
+    .victory-banner.show {
+      display: block;
+      animation: popIn 0.35s ease;
+    }
+
+    .victory-banner h2 {
+      color: var(--success);
+      font-size: 1.15rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .victory-banner p {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* Challenge Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      width: 100%;
+    }
+
+    .card:hover,
+    .card:focus-visible {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: var(--accent);
+      box-shadow: 0 10px 28px rgba(34, 211, 238, 0.12);
+      outline: none;
+    }
+
+    .card.solved {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--card));
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+    }
+
+    .card.solved .status-pill {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .card-code {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-teaser {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(30, 45, 77, 0.7);
+      font-size: 0.8rem;
+    }
+
+    .pts {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .open-cta {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .reset-btn {
+      margin-top: 0.5rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .reset-btn:hover {
+      color: var(--text);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: #0d1526;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: popIn 0.2s ease;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+    }
+
+    .close-btn {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .close-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .prompt-box {
+      background: rgba(7, 11, 20, 0.7);
+      border-left: 3px solid var(--accent);
+      padding: 0.9rem 1rem;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.94rem;
+      color: #dbeafe;
+      margin-bottom: 1.15rem;
+    }
+
+    .file-box {
+      background: rgba(19, 31, 56, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .file-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+      display: block;
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.72rem 1rem;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.15s ease;
+    }
+
+    .download-btn:hover {
+      background: rgba(34, 211, 238, 0.22);
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 0.75rem;
+      height: 38px;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 8px;
+      margin-top: 0.75rem;
+      border: 1px solid var(--border);
+      background: #04070d;
+    }
+
+    .ios-tip {
+      margin-top: 0.5rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Answer Form */
+    .flag-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .flag-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.78rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #070b14;
+      color: var(--text);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .flag-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .submit-btn {
+      padding: 0.78rem 1.2rem;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #04101f;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .submit-btn:hover {
+      opacity: 0.92;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .feedback {
+      display: none;
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid var(--success);
+      color: #6ee7b7;
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      color: #fda4af;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @media (max-width: 480px) {
+      .input-row {
+        flex-direction: column;
+      }
+      .submit-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow mono">Treasure Hunt // Live CTF</span>
+      <h1>OPERATION: CIPHER HUNT</h1>
+      <p class="subtitle">
+        Tap any challenge to inspect the mission, download the file on your phone, and submit the secret word to earn your clue.
+      </p>
+      <div class="hud">
+        <div class="hud-top mono">
+          <span>PROGRESS</span>
+          <span class="hud-stats" id="hudStats">0 / 5 SOLVED &bull; 0 PTS</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="victory-banner" id="victoryBanner">
+      <h2 class="mono">ALL 5 CHALLENGES COMPLETED!</h2>
+      <p>Show this screen to your Clue Master to claim your final treasure hunt reward.</p>
+    </div>
+
+    <main class="grid" id="challengeGrid"></main>
+
+    <footer>
+      <p>All challenges are solvable using a smartphone.</p>
+      <button class="reset-btn" id="resetBtn" type="button">Reset local progress</button>
+    </footer>
+  </div>
+
+  <!-- Challenge Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="tag mono" id="modalCategory">CATEGORY</span>
+          <h2 class="modal-title" id="modalTitle">Challenge Title</h2>
+        </div>
+        <button class="close-btn" id="closeModalBtn" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="prompt-box" id="modalPrompt"></div>
+
+      <div class="file-box">
+        <span class="file-label mono">Challenge Attachment</span>
+        <a class="download-btn mono" id="modalDownload" href="#" download>
+          &#11015; Download File
+        </a>
+        <div id="mediaPreview"></div>
+        <p class="ios-tip">On iPhone, tap &amp; hold Download &rarr; "Download Linked File" if needed.</p>
+      </div>
+
+      <form class="flag-form" id="flagForm">
+        <label class="file-label mono" for="flagInput">Enter Secret Word</label>
+        <div class="input-row">
+          <input
+            class="flag-input mono"
+            id="flagInput"
+            type="text"
+            placeholder="TYPE ANSWER..."
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required
+          />
+          <button class="submit-btn mono" id="submitBtn" type="submit">SUBMIT</button>
+        </div>
+        <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CHALLENGES = [
+      {
+        id: "ch1",
+        code: "CHALLENGE 01",
+        title: "The Intercepted Signal",
+        category: "Audio • Morse",
+        points: 100,
+        teaser: "A paranoid radio broadcast hiding machine bytes and a scrambled alphabet.",
+        prompt: "We caught a strange radio broadcast, but the sender was paranoid—they didn't send plain letters. First they spoke in raw machine bytes, and they didn't even trust the alphabet in its usual order. Decode the signal and enter the secret word.",
+        file: "/challenges/challenge1_transmission.wav",
+        filename: "challenge1_transmission.wav",
+        type: "audio"
+      },
+      {
+        id: "ch2",
+        code: "CHALLENGE 02",
+        title: "Hidden in the Dark",
+        category: "Forensics • Image",
+        points: 150,
+        teaser: "An apparently blank image concealing both a time and a mirrored message.",
+        prompt: "At first glance, this photo looks empty. Look closer—the darkness hides both a time and a message. Remember: time moves forward, and things in the mirror read backwards.",
+        file: "/challenges/challenge2_shadows.png",
+        filename: "challenge2_shadows.png",
+        type: "image"
+      },
+      {
+        id: "ch3",
+        code: "CHALLENGE 03",
+        title: "Echoes in the Static",
+        category: "Audio • Spectrogram",
+        points: 150,
+        teaser: "A mysterious audio clip whose secret isn't heard—it's drawn in sound.",
+        prompt: "Playing this audio with your ears alone won't reveal what's inside. Some secrets aren't heard—they're drawn in sound. Uncover both lines hidden in the audio, unlock the cipher, and enter the secret word.",
+        file: "/challenges/challenge3_spectrogram.wav",
+        filename: "challenge3_spectrogram.wav",
+        type: "audio"
+      },
+      {
+        id: "ch4",
+        code: "CHALLENGE 04",
+        title: "The Shattered Seal",
+        category: "QR • Crypto",
+        points: 200,
+        teaser: "Four twisted QR tiles protecting a multi-layered encoded payload.",
+        prompt: "A security seal was shattered into four pieces and twisted out of place. Put the pieces back together, scan the gateway, and peel back its layers to recover the secret word.",
+        file: "/challenges/challenge4_qr_puzzle.png",
+        filename: "challenge4_qr_puzzle.png",
+        type: "image"
+      },
+      {
+        id: "ch5",
+        code: "CHALLENGE 05",
+        title: "The Alchemist's Ledger",
+        category: "Ancient • Cipher",
+        points: 200,
+        teaser: "Geometric symbols paired with a zig-zag rail pattern.",
+        prompt: "The alchemist never wrote in plain English. First translate the old geometric marks, then ride the zig-zag rails at the bottom to restore the true secret word.",
+        file: "/challenges/challenge5_artifact.png",
+        filename: "challenge5_artifact.png",
+        type: "image"
+      }
+    ];
+
+    const STORAGE_KEY = "cipher_hunt_solved_v1";
+    let solvedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activeChallenge = null;
+
+    const grid = document.getElementById("challengeGrid");
+    const hudStats = document.getElementById("hudStats");
+    const progressFill = document.getElementById("progressFill");
+    const victoryBanner = document.getElementById("victoryBanner");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalCategory = document.getElementById("modalCategory");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalPrompt = document.getElementById("modalPrompt");
+    const modalDownload = document.getElementById("modalDownload");
+    const mediaPreview = document.getElementById("mediaPreview");
+    const flagForm = document.getElementById("flagForm");
+    const flagInput = document.getElementById("flagInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function saveSolved() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...solvedSet]));
+    }
+
+    function renderGrid() {
+      grid.innerHTML = "";
+      let totalPts = 0;
+
+      CHALLENGES.forEach((ch) => {
+        const isSolved = solvedSet.has(ch.id);
+        if (isSolved) totalPts += ch.points;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `card ${isSolved ? "solved" : ""}`;
+        btn.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="tag mono">${ch.category}</span>
+              <span class="status-pill mono">${isSolved ? "SOLVED" : "LOCKED"}</span>
+            </div>
+            <div class="card-code mono">${ch.code}</div>
+            <h2 class="card-title">${ch.title}</h2>
+            <p class="card-teaser">${ch.teaser}</p>
+          </div>
+          <div class="card-footer mono">
+            <span class="pts">${ch.points} PTS</span>
+            <span class="open-cta">${isSolved ? "Review &rarr;" : "Open &rarr;"}</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => openModal(ch));
+        grid.appendChild(btn);
+      });
+
+      const count = solvedSet.size;
+      hudStats.textContent = `${count} / ${CHALLENGES.length} SOLVED \u2022 ${totalPts} PTS`;
+      progressFill.style.width = `${(count / CHALLENGES.length) * 100}%`;
+      victoryBanner.classList.toggle("show", count === CHALLENGES.length);
+    }
+
+    function openModal(ch) {
+      activeChallenge = ch;
+      modalCategory.textContent = `${ch.code} \u2022 ${ch.category}`;
+      modalTitle.textContent = ch.title;
+      modalPrompt.textContent = ch.prompt;
+      modalDownload.href = ch.file;
+      modalDownload.setAttribute("download", ch.filename);
+      modalDownload.textContent = `\u2B07 Download ${ch.filename}`;
+
+      mediaPreview.innerHTML = "";
+      if (ch.type === "audio") {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.src = ch.file;
+        mediaPreview.appendChild(audio);
+      } else if (ch.type === "image") {
+        const img = document.createElement("img");
+        img.className = "preview-img";
+        img.src = ch.file;
+        img.alt = ch.title;
+        mediaPreview.appendChild(img);
+      }
+
+      flagInput.value = "";
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "";
+
+      if (solvedSet.has(ch.id)) {
+        feedbackBox.className = "feedback correct";
+        feedbackBox.textContent = "Already solved! Show this to your Clue Master to claim your clue.";
+      }
+
+      modalBackdrop.classList.add("open");
+      setTimeout(() => flagInput.focus(), 80);
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      const playing = mediaPreview.querySelector("audio");
+      if (playing) playing.pause();
+      activeChallenge = null;
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    flagForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeChallenge) return;
+
+      const raw = flagInput.value.trim();
+      if (!raw) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "CHECKING...";
+      feedbackBox.className = "feedback";
+
+      try {
+        const res = await fetch("/api/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: activeChallenge.id, answer: raw })
+        });
+        const data = await res.json();
+
+        if (data.correct) {
+          solvedSet.add(activeChallenge.id);
+          saveSolved();
+          renderGrid();
+          feedbackBox.className = "feedback correct";
+          feedbackBox.textContent = data.message || "CORRECT! Show this to your Clue Master!";
+        } else {
+          feedbackBox.className = "feedback wrong";
+          feedbackBox.textContent = data.message || "WRONG! Check your decoding and try again.";
+          flagInput.classList.remove("shake");
+          void flagInput.offsetWidth;
+          flagInput.classList.add("shake");
+        }
+      } catch (err) {
+        feedbackBox.className = "feedback wrong";
+        feedbackBox.textContent = "Could not reach verification server. Please try again.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "SUBMIT";
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (confirm("Reset your solved progress on this device?")) {
+        solvedSet.clear();
+        saveSolved();
+        renderGrid();
+      }
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
