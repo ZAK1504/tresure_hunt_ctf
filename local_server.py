@@ -43,7 +43,7 @@ class CTFHandler(SimpleHTTPRequestHandler):
             payload = {"correct": True, "message": entry["clue_message"]}
             status = 200
         else:
-            payload = {"correct": False, "message": "WRONG! Double-check your decoding and try again."}
+            payload = {"correct": False, "message": "WRONG! Try again."}
             status = 200
 
         raw_out = json.dumps(payload).encode("utf-8")

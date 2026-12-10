@@ -37,12 +37,12 @@ module.exports = (req, res) => {
   if (submitted && submitted === expected) {
     return res.status(200).json({
       correct: true,
-      message: entry.clue_message || "CORRECT! Show this to your Clue Master."
+      message: entry.clue_message || "CORRECT!"
     });
   }
 
   return res.status(200).json({
     correct: false,
-    message: "WRONG! Double-check your decoding and try again."
+    message: "WRONG! Try again."
   });
 };

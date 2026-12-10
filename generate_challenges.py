@@ -538,7 +538,7 @@ def main() -> None:
         word = CONFIG[f"ch{idx}_word"].upper()
         prev_msg = existing.get(key, {}).get(
             "clue_message",
-            f"CORRECT! Show this to your Clue Master to claim Clue #{idx}.",
+            "CORRECT!",
         )
         synced[key] = {"answer": word, "clue_message": prev_msg}
     answers_path.write_text(json.dumps(synced, indent=2) + "\n", encoding="utf-8")

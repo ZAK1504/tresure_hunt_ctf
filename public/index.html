@@ -702,7 +702,7 @@
         </div>
         <h1>CIPHER_HUNT<span class="cursor" aria-hidden="true"></span></h1>
         <p class="subtitle">
-          Infiltrate each locked node, download the intercepted payload to your phone, and submit the decryption key to earn your next clue.
+          Infiltrate each locked node, download the intercepted payload to your phone, and submit the decryption key.
         </p>
 
         <div class="status-strip">
@@ -719,7 +719,7 @@
 
     <div class="victory-banner" id="victoryBanner">
       <h2>[ ROOT ACCESS GRANTED // ALL 5 NODES BREACHED ]</h2>
-      <p>Show this terminal screen to the Clue Master to claim your final reward.</p>
+      <p>All 5 challenges completed.</p>
     </div>
 
     <main class="grid" id="challengeGrid"></main>
@@ -965,7 +965,7 @@
 
       if (solvedSet.has(ch.id)) {
         feedbackBox.className = "feedback correct";
-        feedbackBox.textContent = "[ ACCESS GRANTED ] Node already breached. Show this to your Clue Master!";
+        feedbackBox.textContent = "[ ACCESS GRANTED ] CORRECT!";
       }
 
       modalBackdrop.classList.add("open");
@@ -1017,10 +1017,10 @@
           saveSolved();
           renderGrid();
           feedbackBox.className = "feedback correct";
-          feedbackBox.textContent = `[ ACCESS GRANTED ] ${data.message || "Show this to your Clue Master!"}`;
+          feedbackBox.textContent = `[ ACCESS GRANTED ] ${data.message || "CORRECT!"}`;
         } else {
           feedbackBox.className = "feedback wrong";
-          feedbackBox.textContent = `[ ACCESS DENIED ] ${data.message || "Invalid key. Try again."}`;
+          feedbackBox.textContent = `[ ACCESS DENIED ] ${data.message || "WRONG! Try again."}`;
           flagInput.classList.remove("shake");
           void flagInput.offsetWidth;
           flagInput.classList.add("shake");

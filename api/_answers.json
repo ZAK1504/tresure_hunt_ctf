@@ -1,22 +1,22 @@
 {
   "ch1": {
     "answer": "ORACLE",
-    "clue_message": "CORRECT! Show this to your Clue Master to claim Clue #1."
+    "clue_message": "CORRECT!"
   },
   "ch2": {
     "answer": "SOLARIS",
-    "clue_message": "CORRECT! Show this to your Clue Master to claim Clue #2."
+    "clue_message": "CORRECT!"
   },
   "ch3": {
     "answer": "VORTEX",
-    "clue_message": "CORRECT! Show this to your Clue Master to claim Clue #3."
+    "clue_message": "CORRECT!"
   },
   "ch4": {
     "answer": "PHOENIX",
-    "clue_message": "CORRECT! Show this to your Clue Master to claim Clue #4."
+    "clue_message": "CORRECT!"
   },
   "ch5": {
     "answer": "CITADEL",
-    "clue_message": "CORRECT! Show this to your Clue Master to claim Clue #5."
+    "clue_message": "CORRECT!"
   }
 }
